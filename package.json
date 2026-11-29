@@ -1,0 +1,12 @@
+{
+  "name": "gas-alert",
+  "version": "0.1.0",
+  "description": "Monitor EVM gas prices and alert when they drop",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=18.13" },
+  "bin": { "gas-alert": "./src/cli.js" },
+  "files": ["src", "action.yml", "CHANGELOG.md"],
+  "scripts": { "test": "node --test" },
+  "repository": "github:piolpro/gas-alert"
+}

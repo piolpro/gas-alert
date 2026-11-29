@@ -1,0 +1,66 @@
+name: Gas Alert
+description: Check or wait for low gas prices on Ethereum, Base and other EVM chains
+inputs:
+  command:
+    description: check or watch
+    default: check
+  chain:
+    description: Chain name (defaults to ethereum)
+  chain-id:
+    description: Chain ID for a custom RPC
+  below:
+    description: Alert threshold in gwei (strictly below)
+    required: true
+  metric:
+    description: total, base or priority
+    default: total
+  rpc:
+    description: Override the chain RPC endpoint
+  interval:
+    description: Watch poll interval in seconds (default 30)
+  timeout:
+    description: Watch timeout in seconds (default 3600)
+  webhook:
+    description: Generic JSON webhook URL
+  discord:
+    description: Discord webhook URL
+  slack:
+    description: Slack incoming webhook URL
+  telegram-token:
+    description: Telegram bot token
+  telegram-chat:
+    description: Telegram destination chat ID
+  message:
+    description: Custom notification message template
+  fail-when-above:
+    description: Fail if no gas reading is below the threshold (including watch timeout)
+    default: 'false'
+outputs:
+  gwei:
+    description: Selected gas metric in gwei; empty if watch times out without a sample
+    value: ${{ steps.gas.outputs.gwei }}
+  below:
+    description: Whether check or watch found gas strictly below the threshold
+    value: ${{ steps.gas.outputs.below }}
+runs:
+  using: composite
+  steps:
+    - id: gas
+      shell: bash
+      env:
+        GAS_ACTION_COMMAND: ${{ inputs.command }}
+        GAS_ACTION_CHAIN: ${{ inputs.chain }}
+        GAS_ACTION_CHAIN_ID: ${{ inputs.chain-id }}
+        GAS_ACTION_BELOW: ${{ inputs.below }}
+        GAS_ACTION_METRIC: ${{ inputs.metric }}
+        GAS_ACTION_RPC: ${{ inputs.rpc }}
+        GAS_ACTION_INTERVAL: ${{ inputs.interval }}
+        GAS_ACTION_TIMEOUT: ${{ inputs.timeout }}
+        GAS_ACTION_WEBHOOK: ${{ inputs.webhook }}
+        GAS_ACTION_DISCORD: ${{ inputs.discord }}
+        GAS_ACTION_SLACK: ${{ inputs.slack }}
+        GAS_ACTION_TELEGRAM_TOKEN: ${{ inputs.telegram-token }}
+        GAS_ACTION_TELEGRAM_CHAT: ${{ inputs.telegram-chat }}
+        GAS_ACTION_MESSAGE: ${{ inputs.message }}
+        GAS_ACTION_FAIL_WHEN_ABOVE: ${{ inputs.fail-when-above }}
+      run: node "$GITHUB_ACTION_PATH/src/action.js"

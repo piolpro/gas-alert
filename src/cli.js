@@ -149,7 +149,7 @@ async function alert(command, opts, chain, io, env) {
       let fired = false;
       if (!below) alerted = false;
       if (below && !alerted && performance.now() - lastAlert >= cooldown) {
-        await notify(event);
+        await notify(event, signal);
         lastAlert = performance.now();
         alerted = fired = true;
       }

@@ -210,3 +210,21 @@ test('Action writes outputs and only fails above when configured to do so', asyn
   assert.equal(await readFile(join(dir, 'hit'), 'utf8'), 'gwei=7e-9\nbelow=true\n');
   assert.equal(await readFile(join(dir, 'miss'), 'utf8'), 'gwei=7e-9\nbelow=false\n');
 });
+
+test('watch timeout cancels a pending webhook delivery', async (t) => {
+  const events = [];
+  t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    const body = JSON.parse(options.body);
+    if (body.jsonrpc) return Response.json({jsonrpc: '2.0', id: body.id, result: mock(body.method)});
+    events.push('started');
+    return new Promise((_, reject) => options.signal.addEventListener('abort', () => {
+      events.push('cancelled');
+      reject(options.signal.reason);
+    }, { once: true }));
+  });
+  const result = await cli(['watch', '--chain', 'base', '--rpc', 'http://fixture.invalid', '--below', '1',
+    '--webhook', 'http://fixture.invalid/alert', '--timeout', '1', '--json']);
+  assert.deepEqual(events, ['started', 'cancelled']);
+  assert.equal(result.code, 1);
+  assert.equal(JSON.parse(result.output.at(-1)).timedOut, true);
+});

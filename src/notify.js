@@ -40,6 +40,7 @@ export function notifier(options, env) {
         throw new Error(`${name} delivery failed`);
       }
     }));
+    signal?.throwIfAborted();
     const failed = results.filter((result) => result.status === 'rejected').map((result) => result.reason.message);
     if (failed.length) throw new Error(failed.join('; '));
   };
